@@ -30,7 +30,7 @@ all-features = true
 anyhow = "1"
 flate2 = "1.1"
 libc = "0.2"
-prost = { version = "0.14", features = ["no-recursion-limit"] }
+prost = "0.14"
 tempfile = "3.27"
 tikv-jemalloc-ctl = { version = "0.8", features = ["use_std"] }
 tracing = "0.1"
