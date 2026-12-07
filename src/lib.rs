@@ -18,11 +18,10 @@
 use std::ffi::CString;
 
 use std::io::BufReader;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::Instant;
 
 use libc::size_t;
-use once_cell::sync::Lazy;
 
 use mappings::MAPPINGS;
 use tempfile::NamedTempFile;
@@ -70,8 +69,8 @@ pub async fn deactivate_jemalloc_profiling() {
 }
 
 /// Per-process singleton for controlling jemalloc profiling.
-pub static PROF_CTL: Lazy<Option<Arc<Mutex<JemallocProfCtl>>>> =
-    Lazy::new(|| JemallocProfCtl::get().map(|ctl| Arc::new(Mutex::new(ctl))));
+pub static PROF_CTL: LazyLock<Option<Arc<Mutex<JemallocProfCtl>>>> =
+    LazyLock::new(|| JemallocProfCtl::get().map(|ctl| Arc::new(Mutex::new(ctl))));
 
 /// Metadata about a jemalloc heap profiler.
 #[derive(Copy, Clone, Debug)]

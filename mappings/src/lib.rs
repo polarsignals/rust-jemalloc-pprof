@@ -20,7 +20,7 @@
 //! Currently only works on Linux.
 use std::path::PathBuf;
 
-use once_cell::sync::Lazy;
+use std::sync::LazyLock;
 use tracing::error;
 
 use util::{BuildId, Mapping};
@@ -306,7 +306,7 @@ mod enabled {
 
 /// Mappings of the processes' executable and shared libraries.
 #[cfg(target_os = "linux")]
-pub static MAPPINGS: Lazy<Option<Vec<Mapping>>> = Lazy::new(|| {
+pub static MAPPINGS: LazyLock<Option<Vec<Mapping>>> = LazyLock::new(|| {
     /// Build a list of mappings for the passed shared objects.
     fn build_mappings(objects: &[SharedObject]) -> Vec<Mapping> {
         let mut mappings = Vec::new();
@@ -339,7 +339,7 @@ pub static MAPPINGS: Lazy<Option<Vec<Mapping>>> = Lazy::new(|| {
 });
 
 #[cfg(not(target_os = "linux"))]
-pub static MAPPINGS: Lazy<Option<Vec<Mapping>>> = Lazy::new(|| {
+pub static MAPPINGS: LazyLock<Option<Vec<Mapping>>> = LazyLock::new(|| {
     error!("build ID fetching is only supported on Linux");
     None
 });
