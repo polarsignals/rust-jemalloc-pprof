@@ -25,7 +25,7 @@ When adding `tikv-jemallocator` as a dependency, make sure to enable the `profil
 ```toml
 [dependencies]
 [target.'cfg(not(target_env = "msvc"))'.dependencies]
-tikv-jemallocator = { version = "0.6.0", features = ["profiling", "unprefixed_malloc_on_supported_platforms"] }
+tikv-jemallocator = { version = "0.8", features = ["profiling", "unprefixed_malloc_on_supported_platforms"] }
 ```
 
 > Note: We also recommend enabling the `unprefixed_malloc_on_supported_platforms` feature, not strictly necessary, but will influence the rest of the usage.
@@ -99,7 +99,7 @@ To generate symbolized profiles, enable the `symbolize` crate feature:
 
 ```toml
 [dependencies]
-jemalloc_pprof = { version = "0.7", features = ["symbolize"] }
+jemalloc_pprof = { version = "0.10", features = ["symbolize"] }
 ```
 
 ### Flamegraph SVGs
@@ -108,7 +108,7 @@ The `flamegraph` crate feature can also be enabled to generate interactive flame
 (implies the `symbolize` feature):
 
 ```toml
-jemalloc_pprof = { version = "0.7", features = ["flamegraph"] }
+jemalloc_pprof = { version = "0.10", features = ["flamegraph"] }
 ```
 
 We can then adjust the example above to also emit a flamegraph SVG:
