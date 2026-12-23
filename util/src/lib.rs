@@ -441,6 +441,10 @@ pub fn parse_jeheap<R: BufRead>(
                 //
                 // And this gitter conversation between me (Brennan Vincent) and David Goldblatt: https://gitter.im/jemalloc/jemalloc?at=5f31b673811d3571b3bb9b6b
                 let n_objs: f64 = str::parse(words[1].trim_end_matches(':'))?;
+                // With `prof_accum:true`, jemalloc keeps stacks whose allocations are all freed.
+                if n_objs == 0.0 {
+                    continue;
+                }
                 let bytes_in_sampled_objs: f64 = str::parse(words[2])?;
                 let ratio = (bytes_in_sampled_objs / n_objs) / sampling_rate;
                 let scale_factor = 1.0 / (1.0 - (-ratio).exp());
@@ -460,4 +464,20 @@ pub fn parse_jeheap<R: BufRead>(
     }
 
     Ok(profile)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_jeheap_skips_freed_stacks() {
+        let dump = "heap_v2/524288\n\
+            @ 0x1 0x2\n  t*: 0: 0 [3: 3145728]\n\
+            @ 0x3 0x4\n  t*: 1: 1048576 [1: 1048576]\n";
+        let profile = parse_jeheap(dump.as_bytes(), None).unwrap();
+
+        assert_eq!(profile.stacks.len(), 1);
+        assert_eq!(profile.stacks[0].0.addrs, [0x4, 0x3]);
+    }
 }
